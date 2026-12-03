@@ -34,7 +34,8 @@ The key words **MUST**, **SHOULD** and **MAY** are to be interpreted as describe
 - Delivery is **at-least-once**: consumers **MUST** be idempotent (deduplicate by `id`).
 - Producers **MUST** use the *transactional outbox* pattern: the event is stored in the same transaction as the state change and published afterwards.
 - An event describes a fact that has happened and is never modified. To change the shape of `data`, add an optional field; for incompatible changes publish a new `type` with a `.v2` suffix.
-- The reference broker for local development is NATS JetStream; the abstraction in components **MUST** allow replacing it.
+- The reference broker is NATS JetStream; the abstraction in components **MUST** allow replacing it. On NATS: all events go to the stream `NECSORA`; the subject is the event type without the `com.` prefix (`necsora.identity.user.created`); the message id (`Nats-Msg-Id`) is the event `id`, so JetStream drops duplicates; each consumer is a durable consumer named `<component>__<handler>`.
+- Single-tenant components **MUST NOT** set `tenantid`.
 
 ## Identity and authorization
 
@@ -59,11 +60,13 @@ The key words **MUST**, **SHOULD** and **MAY** are to be interpreted as describe
 |---|---|
 | `PORT` | HTTP port |
 | `LOG_LEVEL` | `debug` · `info` · `warn` · `error` |
+| `AUTH_MODE` | `oidc` (default) or `none`; `none` is for local development only |
 | `OIDC_ISSUER_URL` | Issuer used to validate tokens |
 | `OIDC_AUDIENCE` | Expected audience |
 | `<RESOURCE>_URL` | URL of a required resource, from its `name` in `requires.resources` (e.g. `DB_URL`, `BUS_URL`) |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | OpenTelemetry collector |
 | `OTEL_SERVICE_NAME` | Component name |
+| `GIT_COMMIT` | Commit the image was built from, reported by `/version` |
 
 - Secrets never appear in logs or error responses.
 
