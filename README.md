@@ -32,7 +32,7 @@ An application is itself a manifest (`application.yaml`) that lists its componen
 The rules are packaged as `necsora-conventions`, used by the CLI, by CI and by the catalog service, so every tool applies the same checks.
 
 ```bash
-pip install "necsora-conventions @ git+https://github.com/necsora/conventions@v0.3.0"
+pip install "necsora-conventions @ git+https://github.com/necsora-community/necsora-conventions@v0.3.0"
 necsora-validate examples/components/notifications/component.yaml --check-files
 necsora-validate examples/applications/association-manager.yaml \
     --components examples/components
