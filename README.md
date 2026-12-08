@@ -24,15 +24,28 @@ An application is itself a manifest (`application.yaml`) that lists its componen
 | [`docs/05-component-repo-layout.md`](docs/05-component-repo-layout.md) | Standard layout of a component repository and compliance checklist |
 | [`schemas/`](schemas/) | JSON Schemas for manifests and events |
 | [`examples/`](examples/) | Example manifests (components and an application) |
-| [`tools/validate.py`](tools/validate.py) | Manifest validator |
+| [`src/necsora_conventions/`](src/necsora_conventions/) | Validation rules as a Python package (`necsora-validate` CLI) |
+| [`tools/validate.py`](tools/validate.py) | Validator usable from a source checkout |
 
 ## Validating a manifest
 
+The rules are packaged as `necsora-conventions`, used by the CLI, by CI and by the catalog service, so every tool applies the same checks.
+
 ```bash
-pip install -r requirements.txt
-python tools/validate.py examples/components/notifications/component.yaml
-python tools/validate.py examples/applications/association-manager.yaml \
+pip install "necsora-conventions @ git+https://github.com/necsora/conventions@v0.3.0"
+necsora-validate examples/components/notifications/component.yaml --check-files
+necsora-validate examples/applications/association-manager.yaml \
     --components examples/components
+```
+
+From a source checkout without installing: `python tools/validate.py ...` (requires `pyyaml` and `jsonschema`).
+
+In Python:
+
+```python
+from necsora_conventions import check_component, check_application, best_version
+
+errors = check_component(manifest, check_files=True, file_exists=lambda ref: ref in repo_files)
 ```
 
 The validator checks the schema and, for applications, that referenced components exist, versions are compatible and dependencies are satisfied.
